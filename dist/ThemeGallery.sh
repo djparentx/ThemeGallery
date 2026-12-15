@@ -1,14 +1,14 @@
 #!/bin/bash
 # ThemeGallery launcher: first-run download, pending update install, run, ES restart
 
-TOOLS="/opt/system/Tools"
-TG_DIR="$TOOLS/ThemeGallery"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+TG_DIR="$SCRIPT_DIR/ThemeGallery"
 LOG="$TG_DIR/ThemeGallery.log"
-ULOG="$TOOLS/ThemeGallery-update.log"
+ULOG="$SCRIPT_DIR/ThemeGallery-update.log"
 ZIP_URL="https://github.com/djparentx/ThemeGallery/releases/latest/download/ThemeGallery.zip"
 UPDATE_ZIP="$TG_DIR/update.zip"
 MARKER="$TG_DIR/.install_update"
-WORK="$TOOLS/.tg_update"
+WORK="$SCRIPT_DIR/.tg_update"
 
 log() {
     printf '%-19s  %-5s  %-10s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" "launcher" "$2" >> "$ULOG"
@@ -67,14 +67,14 @@ install_zip() {
     fi
     chmod +x "$TG_DIR/ThemeGallery" "$WORK/ThemeGallery.sh" 2> /dev/null
     # mv gives the script a new inode; this running copy keeps reading the old one
-    mv -f "$WORK/ThemeGallery.sh" "$TOOLS/ThemeGallery.sh"
+    mv -f "$WORK/ThemeGallery.sh" "$SCRIPT_DIR/ThemeGallery.sh"
     rm -rf "$WORK"
     return 0
 }
 
 # first run: ThemeGallery folder missing, fetch the latest release
 if [ ! -d "$TG_DIR" ]; then
-    zip="$TOOLS/ThemeGallery.zip"
+    zip="$SCRIPT_DIR/ThemeGallery.zip"
     if [ -w /dev/tty1 ]; then printf '\033c' > /dev/tty1; fi
     say INFO "ThemeGallery: downloading latest release..."
     if ! fetch "$ZIP_URL" "$zip"; then
